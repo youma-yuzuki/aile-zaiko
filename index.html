@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F3864">
+<title>AILE 在庫</title>
+<style>
+:root{--blue:#1F3864;--accent:#2563eb;--bg:#f4f6fa;--line:#d9dee8;--text:#1a1f2b;--sub:#5b6475;--ok:#15803d;--ng:#b91c1c;--warn:#a16207}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);font-size:16px;-webkit-text-size-adjust:100%}
+header{background:var(--blue);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;white-space:nowrap}
+header select{font-size:16px;padding:7px 8px;border-radius:8px;border:none;max-width:60%}
+main{max-width:520px;margin:0 auto;padding:12px 14px 150px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.modes button{padding:12px 0;font-size:15px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--text)}
+.modes button.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 6px}
+label:first-child{margin-top:0}
+input{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:12px;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--text)}
+.seg button.on{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+#app{display:flex;flex-direction:column}
+#reader{width:100%;border-radius:12px;overflow:hidden}
+#reader video{border-radius:12px}
+.btn{display:block;width:100%;padding:14px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text)}
+.btn.main{background:var(--blue);color:#fff;border:none;font-weight:700}
+.btn:disabled{opacity:.6}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.row .btn{width:96px;flex:none;padding:12px}
+.it{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:none}
+.it .nm{flex:1;font-size:15px;line-height:1.4}
+.it .q{display:flex;align-items:center;gap:6px}
+.it .q button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;color:var(--text)}
+.it .q span{min-width:26px;text-align:center;font-weight:700;font-size:18px}
+.it .del{border:none;background:none;color:var(--sub);font-size:14px;padding:6px}
+.msg{font-size:14px;margin-top:8px;min-height:20px;white-space:pre-line;line-height:1.5}
+.msg.ok{color:var(--ok)}.msg.ng{color:var(--ng)}.msg.warn{color:var(--warn)}
+.flash{animation:fl .6s}
+@keyframes fl{from{background:#dcfce7}to{background:#fff}}
+.hide{display:none!important}
+.footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.footer .inner{max-width:520px;margin:0 auto}
+.sub{font-size:13px;color:var(--sub)}
+.links{display:flex;justify-content:space-between;margin-top:6px}
+.links button{background:none;border:none;color:var(--accent);font-size:14px;padding:8px 0}
+.empty{color:var(--sub);font-size:14px;padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>AILE 在庫</h1>
+  <select id="staff" aria-label="入力した人" class="hide"></select>
+</header>
+<main>
+  <section id="login" class="card hide">
+    <label for="key">院の合言葉</label>
+    <input id="key" type="password" autocomplete="off">
+    <button class="btn main" id="loginBtn" style="margin-top:12px">はじめる</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="modes" id="modes" style="order:0">
+      <button data-mode="販売" class="on">販売</button>
+      <button data-mode="補充">補充</button>
+      <button data-mode="入荷">入荷</button>
+      <button data-mode="登録">商品登録</button>
+    </div>
+
+    <div class="card" id="fieldCard" style="order:2">
+      <div id="f-sale">
+        <label for="patient">患者番号</label>
+        <input id="patient" type="tel" inputmode="numeric" autocomplete="off" placeholder="1039">
+      </div>
+      <div id="f-move" class="hide">事務所から院へ運んだ商品を読み取ります。</div>
+      <div id="f-arrive" class="hide">
+        <label>置いた場所</label>
+        <div class="seg" id="place">
+          <button data-place="院">院</button>
+          <button data-place="事務所">事務所</button>
+        </div>
+      </div>
+      <div id="f-reg" class="hide">
+        <div class="sub">商品のバーコードを読み取ると、下に入ります。</div>
+        <label for="r-code">バーコード</label>
+        <input id="r-code" type="tel" inputmode="numeric" autocomplete="off">
+        <label for="r-name">商品名</label>
+        <input id="r-name" type="text" autocomplete="off" placeholder="プロテイン ココア">
+        <label for="r-price">値段（円）</label>
+        <input id="r-price" type="number" inputmode="numeric" placeholder="3980">
+        <label for="r-in">院の基準（個）</label>
+        <input id="r-in" type="number" inputmode="numeric" placeholder="5">
+        <label for="r-off">事務所の基準（個）</label>
+        <input id="r-off" type="number" inputmode="numeric" placeholder="10">
+        <button class="btn main" id="regBtn" style="margin-top:12px">登録</button>
+        <div class="msg" id="regMsg"></div>
+      </div>
+    </div>
+
+    <div class="card" id="camCard" style="order:3">
+      <div id="reader"></div>
+      <button class="btn" id="camBtn">カメラを起動</button>
+      <div class="row">
+        <input id="manual" type="tel" inputmode="numeric" autocomplete="off" placeholder="数字で入れる">
+        <button class="btn" id="manualBtn">追加</button>
+      </div>
+      <div class="msg" id="scanMsg"></div>
+    </div>
+
+    <div class="card" id="listCard" style="order:4">
+      <b>読み取った商品</b>
+      <div id="items"><div class="empty">まだありません</div></div>
+      <div class="sub" id="total"></div>
+    </div>
+
+    <div class="links" style="order:5">
+      <button id="reloadBtn">商品リストを更新</button>
+      <button id="logoutBtn">合言葉を入れ直す</button>
+    </div>
+  </section>
+</main>
+
+<div class="footer hide" id="footer">
+  <div class="inner">
+    <button class="btn main" id="sendBtn">送信（販売）</button>
+    <div class="msg" id="sendMsg"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+// 受け口（Apps Script）のURL。公開したあとに書きかえる
+const API_URL = 'https://script.google.com/macros/s/AKfycbwcToFnbblvyzZo-xeL1jsAaOgA_s7KgSjfPag_-msigxqpABKW3f3kwoafrn_F1w6Q/exec';
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+let KEY = store.get('aile_key') || '';
+let products = {};
+let mode = '販売';
+let place = '';
+let cart = [];
+let sendId = null;
+let scanner = null, camOn = false, lastCode = '', lastAt = 0, audio = null;
+
+function setMsg(el, text, kind) {
+  el.textContent = text || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+
+async function api(body) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(Object.assign({ key: KEY }, body))
+  });
+  if (!res.ok) throw new Error('通信エラー ' + res.status);
+  return res.json();
+}
+
+function showLogin(text) {
+  $('app').classList.add('hide');
+  $('footer').classList.add('hide');
+  $('staff').classList.add('hide');
+  $('login').classList.remove('hide');
+  setMsg($('loginMsg'), text || '', text ? 'ng' : '');
+}
+
+function showApp() {
+  $('login').classList.add('hide');
+  $('app').classList.remove('hide');
+  $('staff').classList.remove('hide');
+  applyMode();
+}
+
+function setProducts(list) {
+  products = {};
+  (list || []).forEach(p => { products[String(p.code)] = p; });
+}
+
+function setStaff(list) {
+  const sel = $('staff');
+  sel.innerHTML = '';
+  const first = document.createElement('option');
+  first.value = '';
+  first.textContent = '名前をえらぶ';
+  sel.appendChild(first);
+  (list || []).forEach(name => {
+    const o = document.createElement('option');
+    o.value = name;
+    o.textContent = name;
+    sel.appendChild(o);
+  });
+  const saved = store.get('aile_staff');
+  if (saved && (list || []).indexOf(saved) >= 0) sel.value = saved;
+}
+
+async function start() {
+  if (API_URL.indexOf('http') !== 0) {
+    showLogin('受け口のURLがまだ設定されていません。');
+    return;
+  }
+  if (!KEY) { showLogin(''); return; }
+  setMsg($('loginMsg'), 'つないでいます…');
+  try {
+    const r = await api({ action: 'init' });
+    if (!r.ok) {
+      if (r.code === 'BAD_KEY') { store.del('aile_key'); KEY = ''; showLogin('合言葉がちがいます。'); return; }
+      throw new Error(r.error);
+    }
+    setProducts(r.products);
+    setStaff(r.staff);
+    showApp();
+  } catch (e) {
+    showLogin('つながりませんでした。電波を確認して、もう一度おしてください。（' + e.message + '）');
+  }
+}
+
+$('loginBtn').onclick = () => {
+  const k = $('key').value.trim();
+  if (!k) { setMsg($('loginMsg'), '合言葉を入れてください。', 'ng'); return; }
+  KEY = k;
+  store.set('aile_key', k);
+  start();
+};
+$('key').addEventListener('input', () => setMsg($('loginMsg'), ''));
+$('logoutBtn').onclick = () => { store.del('aile_key'); KEY = ''; $('key').value = ''; showLogin(''); };
+$('reloadBtn').onclick = async () => {
+  setMsg($('scanMsg'), '商品リストを読み込んでいます…');
+  try {
+    const r = await api({ action: 'init' });
+    if (!r.ok) throw new Error(r.error);
+    setProducts(r.products);
+    setMsg($('scanMsg'), '商品リストを更新しました（' + Object.keys(products).length + '件）。', 'ok');
+  } catch (e) {
+    setMsg($('scanMsg'), '更新できませんでした。（' + e.message + '）', 'ng');
+  }
+};
+$('staff').onchange = () => { store.set('aile_staff', $('staff').value); setMsg($('sendMsg'), ''); };
+
+// ---- 場面の切りかえ ----
+document.querySelectorAll('#modes button').forEach(b => {
+  b.onclick = () => { mode = b.dataset.mode; applyMode(); };
+});
+document.querySelectorAll('#place button').forEach(b => {
+  b.onclick = () => {
+    place = b.dataset.place;
+    document.querySelectorAll('#place button').forEach(x => x.classList.toggle('on', x === b));
+    setMsg($('sendMsg'), '');
+  };
+});
+
+function applyMode() {
+  document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x.dataset.mode === mode));
+  $('f-sale').classList.toggle('hide', mode !== '販売');
+  $('f-move').classList.toggle('hide', mode !== '補充');
+  $('f-arrive').classList.toggle('hide', mode !== '入荷');
+  $('f-reg').classList.toggle('hide', mode !== '登録');
+  const reg = mode === '登録';
+  $('listCard').classList.toggle('hide', reg);
+  $('camCard').style.order = reg ? '1' : '3';
+  $('footer').classList.toggle('hide', reg);
+  $('manualBtn').textContent = reg ? '入れる' : '追加';
+  $('sendBtn').textContent = '送信（' + mode + '）';
+  setMsg($('sendMsg'), '');
+  setMsg($('scanMsg'), '');
+}
+
+// ---- 読み取った音 ----
+function initAudio() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) { audio = null; }
+}
+function beep(good) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(good ? 60 : [80, 60, 80]);
+    if (!audio) return;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = good ? 1400 : 300;
+    g.gain.value = 0.15;
+    o.connect(g); g.connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + (good ? 0.09 : 0.3));
+  } catch (e) {}
+}
+
+// ---- カメラ ----
+$('camBtn').onclick = async () => {
+  initAudio();
+  if (typeof Html5Qrcode === 'undefined') {
+    setMsg($('scanMsg'), '読み取りの部品を読み込めませんでした。数字の手入力は使えます。', 'ng');
+    return;
+  }
+  if (camOn) {
+    try { await scanner.stop(); } catch (e) {}
+    camOn = false;
+    $('camBtn').textContent = 'カメラを起動';
+    return;
+  }
+  if (!scanner) {
+    const F = Html5QrcodeSupportedFormats;
+    scanner = new Html5Qrcode('reader', {
+      formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128],
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      verbose: false
+    });
+  }
+  try {
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: (w, h) => ({ width: Math.max(160, Math.floor(w * 0.85)), height: Math.max(80, Math.floor(Math.min(w, h) * 0.4)) }) },
+      onScan,
+      () => {}
+    );
+    camOn = true;
+    $('camBtn').textContent = 'カメラを止める';
+    setMsg($('scanMsg'), 'バーコードを枠の中に入れてください。');
+  } catch (e) {
+    setMsg($('scanMsg'), 'カメラを使えませんでした。ブラウザの設定でカメラを「許可」にしてください。', 'ng');
+  }
+};
+
+function onScan(text) {
+  const code = String(text).trim();
+  const now = Date.now();
+  if (code === lastCode && now - lastAt < 1500) return;
+  lastCode = code;
+  lastAt = now;
+  handleCode(code);
+}
+
+$('manualBtn').onclick = () => {
+  initAudio();
+  const code = $('manual').value.replace(/\s/g, '');
+  if (!code) { setMsg($('scanMsg'), 'バーコードの数字を入れてください。', 'ng'); return; }
+  $('manual').value = '';
+  handleCode(code);
+};
+$('manual').addEventListener('input', () => setMsg($('scanMsg'), ''));
+
+function handleCode(code) {
+  if (mode === '登録') { fillReg(code); beep(true); return; }
+  const p = products[code];
+  if (!p) {
+    beep(false);
+    setMsg($('scanMsg'), '未登録の商品です（' + code + '）。\n先に「商品登録」で登録してください。', 'warn');
+    return;
+  }
+  const it = cart.find(x => x.code === code);
+  if (it) it.qty++;
+  else cart.unshift({ code: code, name: p.name, qty: 1 });
+  sendId = null;
+  beep(true);
+  setMsg($('scanMsg'), p.name + ' を追加しました。', 'ok');
+  setMsg($('sendMsg'), '');
+  renderCart(code);
+}
+
+function renderCart(flashCode) {
+  const box = $('items');
+  box.innerHTML = '';
+  if (!cart.length) {
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'まだありません';
+    box.appendChild(e);
+    $('total').textContent = '';
+    return;
+  }
+  cart.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'it' + (it.code === flashCode ? ' flash' : '');
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = it.name;
+    const q = document.createElement('div');
+    q.className = 'q';
+    const minus = document.createElement('button');
+    minus.textContent = '−';
+    minus.setAttribute('aria-label', '1個へらす');
+    minus.onclick = () => { if (it.qty > 1) { it.qty--; sendId = null; renderCart(); } };
+    const num = document.createElement('span');
+    num.textContent = it.qty;
+    const plus = document.createElement('button');
+    plus.textContent = '＋';
+    plus.setAttribute('aria-label', '1個ふやす');
+    plus.onclick = () => { it.qty++; sendId = null; renderCart(); };
+    q.append(minus, num, plus);
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '消す';
+    del.onclick = () => { cart.splice(i, 1); sendId = null; renderCart(); };
+    row.append(nm, q, del);
+    box.appendChild(row);
+  });
+  const total = cart.reduce((s, x) => s + x.qty, 0);
+  $('total').textContent = cart.length + '種類・合計' + total + '個';
+}
+
+// ---- 送信 ----
+$('sendBtn').onclick = async () => {
+  const msg = $('sendMsg');
+  const staff = $('staff').value;
+  if (!staff) { setMsg(msg, '右上で「入力した人」をえらんでください。', 'ng'); return; }
+  if (!cart.length) { setMsg(msg, '商品を読み取ってください。', 'ng'); return; }
+  const body = { action: 'send', mode: mode, staff: staff, items: cart.map(x => ({ code: x.code, qty: x.qty })) };
+  if (mode === '販売') {
+    const pt = $('patient').value.trim();
+    if (!pt) { setMsg(msg, '患者番号を入れてください。', 'ng'); $('patient').focus(); return; }
+    body.patient = pt;
+  }
+  if (mode === '入荷') {
+    if (!place) { setMsg(msg, '置いた場所（院か事務所）をえらんでください。', 'ng'); return; }
+    body.place = place;
+  }
+  if (!sendId) sendId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  body.sendId = sendId;
+
+  const btn = $('sendBtn');
+  btn.disabled = true;
+  btn.textContent = '送信中…';
+  setMsg(msg, '');
+  try {
+    const r = await api(body);
+    if (!r.ok) {
+      if (r.code === 'BAD_KEY') { store.del('aile_key'); KEY = ''; showLogin('合言葉が変わりました。入れ直してください。'); return; }
+      setMsg(msg, r.error || '送信できませんでした。', 'ng');
+      return;
+    }
+    const lines = (r.stock || []).map(s => '・' + s.name + '　院 ' + s.in + '個／事務所 ' + s.office + '個');
+    setMsg(msg, '送信しました。' + (r.duplicate ? '（同じ内容はもう届いていました）' : '') + '\n今の数\n' + lines.join('\n'), 'ok');
+    cart = [];
+    sendId = null;
+    renderCart();
+    if (mode === '販売') $('patient').value = '';
+  } catch (e) {
+    setMsg(msg, '送信できませんでした。電波のよい所で、もう一度「送信」をおしてください。（' + e.message + '）', 'ng');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '送信（' + mode + '）';
+  }
+};
+$('patient').addEventListener('input', () => setMsg($('sendMsg'), ''));
+
+// ---- 商品登録 ----
+function fillReg(code) {
+  $('r-code').value = code;
+  const p = products[code];
+  if (p) {
+    $('r-name').value = p.name;
+    $('r-price').value = p.price === '' ? '' : p.price;
+    $('r-in').value = p.baseIn === '' ? '' : p.baseIn;
+    $('r-off').value = p.baseOffice === '' ? '' : p.baseOffice;
+    setMsg($('regMsg'), '登録ずみの商品です。直して「登録」をおすと上書きされます。', 'warn');
+  } else {
+    ['r-name', 'r-price', 'r-in', 'r-off'].forEach(id => { $(id).value = ''; });
+    setMsg($('regMsg'), '新しい商品です。名前などを入れて「登録」をおしてください。', 'ok');
+  }
+}
+
+$('regBtn').onclick = async () => {
+  const msg = $('regMsg');
+  const code = $('r-code').value.replace(/\s/g, '');
+  const name = $('r-name').value.trim();
+  if (!code) { setMsg(msg, '先にバーコードを読み取ってください。', 'ng'); return; }
+  if (!name) { setMsg(msg, '商品名を入れてください。', 'ng'); $('r-name').focus(); return; }
+  const btn = $('regBtn');
+  btn.disabled = true;
+  btn.textContent = '登録中…';
+  try {
+    const r = await api({
+      action: 'register', code: code, name: name,
+      price: $('r-price').value, baseIn: $('r-in').value, baseOffice: $('r-off').value
+    });
+    if (!r.ok) { setMsg(msg, r.error || '登録できませんでした。', 'ng'); return; }
+    setProducts(r.products);
+    setMsg(msg, (r.updated ? '上書きしました：' : '登録しました：') + name + '\n続けて次の商品を読み取れます。', 'ok');
+    ['r-code', 'r-name', 'r-price', 'r-in', 'r-off'].forEach(id => { $(id).value = ''; });
+  } catch (e) {
+    setMsg(msg, '登録できませんでした。電波のよい所で、もう一度おしてください。（' + e.message + '）', 'ng');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '登録';
+  }
+};
+['r-code', 'r-name', 'r-price', 'r-in', 'r-off'].forEach(id => $(id).addEventListener('input', () => setMsg($('regMsg'), '')));
+
+start();
+</script>
+</body>
+</html>
