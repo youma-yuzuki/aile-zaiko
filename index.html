@@ -31,7 +31,7 @@ input,select{font-family:inherit}
 .staff option{color:#000}
 
 /* タブ */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:var(--mute);border-radius:12px}
 .nav button svg{width:24px;height:24px}
 .nav button.on{color:var(--navy);font-weight:700}
@@ -88,7 +88,10 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
 .camtools button.on{background:#fff;color:var(--navy)}
 .camtools .sp{flex:1}
 .camhint{position:absolute;left:0;right:0;top:10px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);background:rgba(255,255,255,.96);color:var(--ink);padding:10px 16px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;transition:all .18s;pointer-events:none;max-width:86%;text-align:center}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);background:rgba(255,255,255,.96);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:800;font-size:17px;line-height:1.4;white-space:pre-line;opacity:0;transition:all .18s;pointer-events:none;max-width:86%;text-align:center}
+.staff.need{background-color:var(--red);border-color:#fff;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+.warnbox{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:10px;font-weight:600}
 .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .toast.bad{background:var(--amberbg);color:var(--amber)}
 
@@ -168,6 +171,25 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
 .login .lk{width:64px;height:64px;border-radius:20px;background:var(--bluebg);color:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .result{border-left:4px solid var(--green)}
 
+/* 商品をえらぶ */
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:260px;overflow:auto}
+.pick{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;text-align:left;line-height:1.35}
+.pick small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.pick:active{background:var(--bluebg)}
+/* 数える */
+.crow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:none}
+.crow .nm{flex:1;min-width:0}
+.crow .nm b{display:block;font-size:15px;line-height:1.35}
+.crow .nm small{font-size:12px;color:var(--mute)}
+.crow.changed{background:linear-gradient(90deg,var(--amberbg),#fff 70%);margin:0 -16px;padding-left:16px;padding-right:16px}
+.crow .qty input{width:54px;text-align:center;border:none;background:none;font-size:18px;font-weight:800;color:var(--ink);padding:0;-moz-appearance:textfield}
+.crow .qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.orow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.orow:last-child{border-bottom:none}
+.orow .nm{flex:1;min-width:0}
+.orow .nm small{display:block;color:var(--mute);font-size:12px}
+
 /* パソコン */
 @media (min-width:900px){
   .nav{top:0;bottom:0;right:auto;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;border-top:none;border-right:1px solid var(--line);padding:88px 8px 0;gap:6px}
@@ -180,6 +202,16 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
   .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
   .stockwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:20px;align-items:start}
   .peoplewrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);gap:20px;align-items:start}
+  .picks{max-height:420px}
+  /* パソコンでは「数字入力 → 商品をえらぶ → カメラ（小さめ）」の順に */
+  .scanwrap > div:first-child{display:flex;flex-direction:column}
+  .scanwrap > div:first-child > .row{order:0}
+  #pickCard{order:1}
+  .scanwrap .cam{order:2;aspect-ratio:16/7}
+  #countList{columns:2;column-gap:32px}
+  #countList .crow{break-inside:avoid}
+  #countList .crow.changed{margin:0;padding-left:8px;padding-right:8px;border-radius:8px}
+  #countBar{max-width:420px}
 }
 </style>
 </head>
@@ -195,6 +227,7 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
 <nav class="nav hide" id="nav">
   <button data-tab="scan" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></span>読み取り</button>
   <button data-tab="stock"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span>在庫</button>
+  <button data-tab="count"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l2 2 4-4M9 17h6"/></svg></span>数える</button>
   <button data-tab="people"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg></span>お客さま</button>
 </nav>
 
@@ -239,16 +272,48 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
           </button>
         </div>
         <div class="row" style="margin-bottom:12px">
-          <input id="manual" class="inp" type="tel" inputmode="numeric" autocomplete="off" placeholder="読めないときは数字で入力" style="font-size:16px">
+          <input id="manual" class="inp" type="tel" inputmode="numeric" autocomplete="off" placeholder="バーコードの数字を入力（USBリーダーもOK）" style="font-size:16px">
           <button class="btn" id="manualBtn" style="flex:none">追加</button>
+        </div>
+        <!-- 商品をえらんで入れる（パソコン・カメラなしでも使える） -->
+        <div class="card" id="pickCard">
+          <div class="row" style="justify-content:space-between"><b>商品をえらんで入れる</b><span class="sub">押すと＋1</span></div>
+          <div class="search" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pickQ" class="inp" type="search" autocomplete="off" placeholder="商品名でさがす"></div>
+          <div class="picks" id="picks"></div>
         </div>
       </div>
 
       <div>
+        <!-- カゴ（読み取ったらすぐ見えるよう、カメラのすぐ下） -->
+        <div class="card" id="cartCard">
+          <div class="row" style="justify-content:space-between"><b>読み取った商品</b><span class="sub" id="count"></span></div>
+          <div id="items"><div class="empty">商品のバーコードを読み取ってください</div></div>
+          <div class="total" id="totalRow">
+            <span>金額（円）<br><small id="amountNote" style="color:var(--mute)"></small></span>
+            <div class="amount">¥<input id="amount" class="inp" type="number" inputmode="numeric" value="0"></div>
+          </div>
+        </div>
+        <!-- 未登録の商品をその場で登録 -->
+        <div class="card hide" id="quickReg" style="border:2px solid var(--amber)">
+          <b>まだ登録されていない商品です</b>
+          <div class="sub" id="qr-code" style="margin-top:2px"></div>
+          <div class="label">商品名</div>
+          <input id="qr-name" class="inp" type="text" autocomplete="off" placeholder="例：プロテイン ココア">
+          <div class="pair" style="margin-top:2px">
+            <div><div class="label">値段（円）</div><input id="qr-price" class="inp" type="number" inputmode="numeric" placeholder="3980"></div>
+            <div><div class="label">使い切り目安（日）</div><input id="qr-days" class="inp" type="number" inputmode="numeric" placeholder="30"></div>
+          </div>
+          <div class="sub" style="margin-top:6px">基準の数は、あとで「商品登録」かスプレッドシートで入れられます。</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="qrCancel" style="flex:1">やめる</button>
+            <button class="btn main" id="qrBtn" style="flex:2">登録して追加</button>
+          </div>
+          <div class="msg" id="qrMsg"></div>
+        </div>
         <!-- 販売 -->
         <div class="card" id="p-sale">
           <div class="label">患者番号</div>
-          <input id="patient" class="inp" type="tel" inputmode="numeric" autocomplete="off" placeholder="例：1039">
+          <input id="patient" class="inp" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="例：1039、B12">
           <div id="mini"></div>
           <div class="label">名目</div>
           <div class="chips" id="purposes"></div>
@@ -278,15 +343,6 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
           <button class="btn main block" id="regBtn" style="margin-top:14px">登録する</button>
           <div class="msg" id="regMsg"></div>
         </div>
-        <!-- カゴ -->
-        <div class="card" id="cartCard">
-          <div class="row" style="justify-content:space-between"><b>読み取った商品</b><span class="sub" id="count"></span></div>
-          <div id="items"><div class="empty">商品のバーコードを読み取ってください</div></div>
-          <div class="total" id="totalRow">
-            <span>金額（円）<br><small id="amountNote" style="color:var(--mute)"></small></span>
-            <div class="amount">¥<input id="amount" class="inp" type="number" inputmode="numeric" value="0"></div>
-          </div>
-        </div>
         <div class="card result hide" id="result"></div>
         <div class="sendbar" id="sendbar"><div class="in">
           <button class="btn main block" id="sendBtn" style="padding:16px;font-size:17px">送信（販売）</button>
@@ -305,8 +361,33 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
         <div class="search" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="stockQ" class="inp" type="search" placeholder="商品名でさがす"></div>
         <div class="grid" id="stockGrid"></div>
       </div>
-      <div class="card"><b>最近の記録</b><div id="recent" style="margin-top:6px"></div></div>
+      <div>
+        <div class="card" id="orderCard">
+          <div class="row" style="justify-content:space-between"><b>発注リスト</b><button class="btn ghost" id="orderCopy">コピー</button></div>
+          <div class="sub" style="margin-top:4px">院と事務所の基準を合わせた数まで、足りない分です。個数は直せます。「コピー」でLINEやメールに貼れます。</div>
+          <div id="orders" style="margin-top:6px"></div>
+          <div class="msg" id="orderMsg"></div>
+        </div>
+        <div class="card"><b>最近の記録</b><div id="recent" style="margin-top:6px"></div></div>
+      </div>
     </div>
+  </section>
+
+  <!-- 数える（棚卸し） -->
+  <section id="v-count" class="view hide">
+    <div class="tools"><h2 style="margin:0">在庫を数える</h2><div class="row"><span class="sub" id="countAt"></span><button class="btn ghost" id="countReload">読み直す</button></div></div>
+    <div class="card">
+      <div class="label">数える場所</div>
+      <div class="pair" id="cplace"><button class="chip" data-place="院">院</button><button class="chip" data-place="事務所">事務所</button></div>
+      <div class="sub" style="margin-top:10px">今の数（記録から計算した数）が入っています。棚の数とちがう商品だけ、＋−か数字で直してください。直した商品だけが記録されます。</div>
+    </div>
+    <div class="search" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="countQ" class="inp" type="search" placeholder="商品名でさがす"></div>
+    <div class="card" id="countList"><div class="empty">場所をえらんでください</div></div>
+    <div class="card result hide" id="countResult"></div>
+    <div class="sendbar" id="countBar"><div class="in">
+      <button class="btn main block" id="countSend" style="padding:16px;font-size:17px">数えた数を送る</button>
+      <div class="msg" id="countMsg" style="text-align:center"></div>
+    </div></div>
   </section>
 
   <!-- お客さま -->
@@ -316,7 +397,7 @@ h2{font-size:20px;margin:4px 2px 12px;letter-spacing:.02em}
       <div>
         <div class="card">
           <div class="label">患者番号でさがす</div>
-          <div class="row"><input id="pq" class="inp" type="tel" inputmode="numeric" placeholder="例：1039"><button class="btn main" id="pqBtn" style="flex:none">見る</button></div>
+          <div class="row"><input id="pq" class="inp" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="例：1039、B12"><button class="btn main" id="pqBtn" style="flex:none">見る</button></div>
         </div>
         <div id="karte"></div>
       </div>
@@ -345,8 +426,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 function setMsg(e, text, kind) { e.textContent = text || ''; e.className = 'msg' + (kind ? ' ' + kind : ''); }
 
 let KEY = store.get('aile_key') || '';
-let products = {}, purposes = [], tab = 'scan', mode = '販売', place = '', purpose = '購入';
+let products = {}, purposes = [], tab = 'scan', mode = '販売', place = store.get('aile_place') || '', purpose = '購入';
 let cart = [], sendId = null, amountTouched = false, customer = null;
+let camWanted = false;   // 一度カメラを起動したら、画面を戻ったときに自動で再開する
 
 async function api(body) {
   const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ key: KEY }, body)) });
@@ -358,8 +440,8 @@ async function api(body) {
 
 // ---------- 画面の切りかえ ----------
 function showLogin(text) {
-  ['v-scan', 'v-stock', 'v-people'].forEach(v => $(v).classList.add('hide'));
-  $('nav').classList.add('hide'); $('staff').classList.add('hide'); $('sendbar').classList.add('hide');
+  ['v-scan', 'v-stock', 'v-count', 'v-people'].forEach(v => $(v).classList.add('hide'));
+  $('nav').classList.add('hide'); $('staff').classList.add('hide'); $('sendbar').classList.add('hide'); $('countBar').classList.add('hide');
   $('v-login').classList.remove('hide');
   setMsg($('loginMsg'), text || '', text ? 'ng' : '');
   stopCam();
@@ -369,26 +451,46 @@ function showTab(t) {
   $('v-login').classList.add('hide');
   $('nav').classList.remove('hide'); $('staff').classList.remove('hide');
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['scan', 'stock', 'people'].forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
+  ['scan', 'stock', 'count', 'people'].forEach(v => $('v-' + v).classList.toggle('hide', v !== t));
+  if (t === 'count') loadCount();
   $('sendbar').classList.toggle('hide', t !== 'scan' || mode === '登録');
-  if (t !== 'scan') stopCam();
+  $('countBar').classList.toggle('hide', t !== 'count');
+  if (t !== 'scan') stopCam(true);
+  else if (camWanted && !scanning) startCam();
   if (t === 'stock') loadStock();
   if (t === 'people') loadReminders();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-function setProducts(list) { products = {}; (list || []).forEach(p => { products[String(p.code)] = p; }); }
+function setProducts(list) { products = {}; (list || []).forEach(p => { products[String(p.code)] = p; }); renderPicks(); }
+
+// ---------- 商品をえらんで入れる（パソコン・カメラなしでも） ----------
+function renderPicks() {
+  const box = $('picks'); if (!box) return;
+  box.innerHTML = '';
+  const q = $('pickQ').value.trim();
+  const list = Object.values(products).filter(p => !q || String(p.name).includes(q) || String(p.code).includes(q));
+  if (!list.length) { box.append(el('div', 'empty', Object.keys(products).length ? 'あてはまる商品はありません' : 'まだ商品が登録されていません')); return; }
+  list.forEach(p => {
+    const b = el('button', 'pick'); b.append(String(p.name), el('small', '', p.price ? '¥' + yen(p.price) : '値段未登録'));
+    b.onclick = () => { initAudio(); handleCode(String(p.code)); };
+    box.append(b);
+  });
+}
+$('pickQ').addEventListener('input', renderPicks);
 function setStaff(list) {
   const sel = $('staff'); sel.innerHTML = '';
   const f = el('option', '', '入力した人'); f.value = ''; sel.appendChild(f);
   (list || []).forEach(n => { const o = el('option', '', n); o.value = n; sel.appendChild(o); });
   const saved = store.get('aile_staff');
   if (saved && (list || []).includes(saved)) sel.value = saved;
+  sel.classList.toggle('need', !sel.value);
 }
-$('staff').onchange = () => { store.set('aile_staff', $('staff').value); setMsg($('sendMsg'), ''); };
+$('staff').onchange = () => { store.set('aile_staff', $('staff').value); $('staff').classList.toggle('need', !$('staff').value); setMsg($('sendMsg'), ''); };
 
 async function start() {
+  getDetector().catch(() => {});   // 読み取りエンジンを先に準備（iPhoneで最初の読み取りが遅いのを防ぐ）
   if (!KEY) { showLogin(''); return; }
   setMsg($('loginMsg'), 'つないでいます…');
   try {
@@ -412,12 +514,14 @@ $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn')
 // ---------- 場面 ----------
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { mode = b.dataset.mode; applyMode(); });
 document.querySelectorAll('#place button').forEach(b => b.onclick = () => {
-  place = b.dataset.place;
+  place = b.dataset.place; store.set('aile_place', place);
   document.querySelectorAll('#place button').forEach(x => x.classList.toggle('on', x === b));
   setMsg($('sendMsg'), '');
 });
 function applyMode() {
   document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x.dataset.mode === mode));
+  document.querySelectorAll('#place button').forEach(x => x.classList.toggle('on', x.dataset.place === place));
+  $('quickReg').classList.add('hide');
   $('p-sale').classList.toggle('hide', mode !== '販売');
   $('p-move').classList.toggle('hide', mode !== '補充');
   $('p-arrive').classList.toggle('hide', mode !== '入荷');
@@ -461,22 +565,29 @@ function toast(text, bad) {
 
 // ---------- カメラ（高解像度＋ズーム＋読み取りエンジン） ----------
 let stream = null, track = null, detector = null, scanning = false, busy = false, zoom = 1, hwZoom = null, torch = false;
-let devices = [], devIndex = -1, lastCode = '', lastAt = 0;
+let devices = [], devIndex = -1, lastCode = '', lastAt = 0, nativeDet = false, detLoading = null;
 const video = $('video');
 const cv = document.createElement('canvas');
 const cx = cv.getContext('2d', { willReadFrequently: true });
 
-async function getDetector() {
-  if (detector) return detector;
+function getDetector() {
+  if (detector) return Promise.resolve(detector);
+  if (!detLoading) detLoading = loadDetector().catch(e => { detLoading = null; throw e; });
+  return detLoading;
+}
+async function loadDetector() {
   const fmts = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'];
   if ('BarcodeDetector' in window) {
     try {
       const sup = await window.BarcodeDetector.getSupportedFormats();
-      if (sup.includes('ean_13')) { detector = new window.BarcodeDetector({ formats: fmts.filter(f => sup.includes(f)) }); return detector; }
+      if (sup.includes('ean_13')) { detector = new window.BarcodeDetector({ formats: fmts.filter(f => sup.includes(f)) }); nativeDet = true; return detector; }
     } catch (e) {}
   }
   const m = await import(POLYFILL);
-  detector = new m.BarcodeDetector({ formats: fmts });
+  const d = new m.BarcodeDetector({ formats: fmts });
+  // 1回空読みして、読み取り部品（wasm）の読み込みを先にすませる
+  try { const c = document.createElement('canvas'); c.width = c.height = 8; await d.detect(c); } catch (e) {}
+  detector = d;
   return detector;
 }
 
@@ -515,7 +626,8 @@ async function startCam(deviceId) {
   }
 }
 function stopStream() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; track = null; }
-function stopCam() {
+function stopCam(keepWanted) {
+  if (!keepWanted) camWanted = false;
   scanning = false; stopStream();
   $('camStart').classList.remove('hide'); $('camtools').classList.add('hide');
   video.style.transform = '';
@@ -530,7 +642,12 @@ async function setZoom(z) {
   video.style.transform = z > 1 ? 'scale(' + z + ')' : '';
 }
 document.querySelectorAll('#camtools [data-z]').forEach(b => b.onclick = () => setZoom(Number(b.dataset.z)));
-$('camStart').onclick = () => startCam();
+$('camStart').onclick = () => { camWanted = true; startCam(); };
+// アプリを切り替えて戻ってきたときも、カメラを再開する
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (scanning) stopCam(true); }
+  else if (camWanted && tab === 'scan' && !scanning) startCam();
+});
 $('stopBtn').onclick = () => stopCam();
 $('switchBtn').onclick = () => {
   if (devices.length < 2) return;
@@ -554,7 +671,9 @@ async function loop() {
       const cw = Math.round(vw * 0.86 / dz);
       const ch = Math.round(Math.min(vh * 0.7 / dz, cw * 0.62));
       const sx = Math.round((vw - cw) / 2), sy = Math.round((vh - ch) / 2);
-      const up = cw < 1100 ? Math.min(2.5, 1100 / cw) : 1;   // 小さく写ったバーコードは拡大してから読む
+      // 小さく写ったバーコードは拡大してから読む。iPhoneなど内蔵の読み取りが無い機種は、大きすぎる画像を縮めて軽くする
+      const target = nativeDet ? 1100 : 1000;
+      const up = cw < target ? Math.min(2.5, target / cw) : (nativeDet ? 1 : target / cw);
       cv.width = Math.round(cw * up); cv.height = Math.round(ch * up);
       cx.imageSmoothingEnabled = true;
       cx.drawImage(video, sx, sy, cw, ch, 0, 0, cv.width, cv.height);
@@ -563,13 +682,18 @@ async function loop() {
     } catch (e) {}
     busy = false;
   }
-  setTimeout(loop, 80);
+  setTimeout(loop, 60);
 }
 
+// 同じバーコードがカメラに写り続けている間は1回だけ数える。
+// いったん外して（約0.9秒）もう一度かざせば、同じ商品でも＋1される。
+let lastCountAt = 0;
 function onCode(code) {
   const now = Date.now();
-  if (code === lastCode && now - lastAt < 1600) return;
-  lastCode = code; lastAt = now;
+  const stillThere = code === lastCode && now - lastAt < 900;
+  lastAt = now;
+  if (stillThere || (code === lastCode && now - lastCountAt < 1000)) { lastCode = code; return; }
+  lastCode = code; lastCountAt = now;
   handleCode(code);
 }
 
@@ -585,11 +709,41 @@ $('manual').addEventListener('keydown', e => { if (e.key === 'Enter') $('manualB
 function handleCode(code) {
   if (mode === '登録') { fillReg(code); beep(true); toast('読み取りました'); return; }
   const p = products[code];
-  if (!p) { beep(false); toast('未登録の商品です。先に「商品登録」へ', true); return; }
+  if (!p) { beep(false); toast('未登録の商品です', true); openQuickReg(code); return; }
   addToCart(code, 1);
   beep(true);
-  toast(p.name + '　＋1');
+  const it = cart.find(x => x.code === code);
+  toast(p.name + '\n＋1（' + (it ? it.qty : 1) + '個）');
 }
+
+// ---------- 未登録の商品を、その場で登録してカゴに入れる ----------
+let qrCode = '';
+function openQuickReg(code) {
+  qrCode = code;
+  $('qr-code').textContent = 'バーコード ' + code;
+  ['qr-name', 'qr-price', 'qr-days'].forEach(id => { $(id).value = ''; });
+  setMsg($('qrMsg'), '');
+  $('quickReg').classList.remove('hide');
+  $('quickReg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => $('qr-name').focus(), 300);
+}
+$('qrCancel').onclick = () => { $('quickReg').classList.add('hide'); qrCode = ''; };
+$('qrBtn').onclick = async () => {
+  const msg = $('qrMsg'), name = $('qr-name').value.trim();
+  if (!qrCode) return;
+  if (!name) { setMsg(msg, '商品名を入れてください。', 'ng'); $('qr-name').focus(); return; }
+  const btn = $('qrBtn'); btn.disabled = true; btn.textContent = '登録中…';
+  try {
+    const r = await api({ action: 'register', code: qrCode, name, price: $('qr-price').value, baseIn: '', baseOffice: '', days: $('qr-days').value });
+    if (!r.ok) { setMsg(msg, r.error || '登録できませんでした。', 'ng'); return; }
+    setProducts(r.products);
+    $('quickReg').classList.add('hide');
+    if (mode !== '登録') addToCart(qrCode, 1);
+    beep(true); toast('登録しました：' + name);
+    qrCode = '';
+  } catch (e) { if (e.message !== '合言葉') setMsg(msg, '登録できませんでした。電波のよい所で、もう一度おしてください。', 'ng'); }
+  finally { btn.disabled = false; btn.textContent = '登録して追加'; }
+};
 function addToCart(code, n) {
   const p = products[code]; if (!p) return false;
   const it = cart.find(x => x.code === code);
@@ -630,6 +784,13 @@ function updateAmount() {
 }
 $('amount').addEventListener('input', () => { amountTouched = true; sendId = null; });
 
+// 顧客リストに番号がないとき・読めないときのお知らせ（番号の打ちまちがいに気づけるように）
+function listNote(r) {
+  if (r.listError) return el('div', 'msg warn', '顧客リストを読めなかったため、名前が出ていません。');
+  if (r.inList === false) return el('div', 'msg warn', '顧客リストにない番号です。番号をたしかめてください（新しい方ならこのまま進めてOK）。');
+  return null;
+}
+
 // ---------- 患者番号を入れたらカルテを出す ----------
 let pTimer = null;
 $('patient').addEventListener('input', () => {
@@ -653,7 +814,9 @@ async function loadMini(num) {
       const t = el('div'); t.append(el('b', '', r.name + ' さん'));
       t.append(el('small', '', r.count ? (r.count + '回目のお買いもの・これまで ¥' + yen(r.total)) : 'はじめてのお買いもの'));
       who.append(t); wrap.append(who);
+      const note = listNote(r); if (note) wrap.append(note);
     } else {
+      const note = listNote(r); if (note) wrap.append(note);
       wrap.append(el('div', 'label', r.count ? 'お名前（登録すると次から表示されます）' : 'はじめての方です。お名前（なくてもOK）'));
       const ni = el('input', 'inp'); ni.id = 'pname'; ni.placeholder = '例：たなか'; ni.autocomplete = 'off';
       wrap.append(ni);
@@ -748,12 +911,114 @@ async function loadStock() {
   try {
     const r = await api({ action: 'stock' });
     if (!r.ok) throw new Error(r.error);
-    stockItems = r.items || [];
+    // 「発注」は、院と事務所の基準の合計まで足りない分（院の不足を事務所の在庫でまかなえるなら発注しない）
+    stockItems = (r.items || []).map(s => Object.assign(s, { needOffice: orderQty(s) }));
     $('stockAt').textContent = r.at + ' 時点';
-    renderStock(); renderRecent(r.recent || []);
+    renderStock(); renderRecent(r.recent || []); renderOrders();
   } catch (e) { if (e.message !== '合言葉') $('stockAt').textContent = '読み込めませんでした'; }
 }
 $('stockReload').onclick = loadStock;
+function orderQty(s) {
+  const base = (Number(s.baseIn) || 0) + (Number(s.baseOffice) || 0);
+  return base > 0 ? Math.max(0, base - (Number(s.in) || 0) - (Number(s.office) || 0)) : 0;
+}
+
+// ---------- 発注リスト ----------
+let orderEdits = {};
+function renderOrders() {
+  const box = $('orders'); box.innerHTML = ''; setMsg($('orderMsg'), '');
+  const list = stockItems.filter(s => s.needOffice > 0 || orderEdits[s.code] > 0);
+  const noBase = stockItems.filter(s => !(Number(s.baseIn) || 0) && !(Number(s.baseOffice) || 0)).length;
+  if (!list.length) box.append(el('div', 'empty', '今は発注するものはありません'));
+  list.forEach(s => {
+    const n = orderEdits[s.code] !== undefined ? orderEdits[s.code] : s.needOffice;
+    const row = el('div', 'orow');
+    const nm = el('div', 'nm'); nm.append(String(s.name), el('small', '', '院 ' + s.in + '／' + (s.baseIn || '-') + '・事務所 ' + s.office + '／' + (s.baseOffice || '-')));
+    const q = el('div', 'qty');
+    const m = el('button', '', '−'); m.setAttribute('aria-label', '1個へらす');
+    m.onclick = () => { orderEdits[s.code] = Math.max(0, n - 1); renderOrders(); };
+    const sp = el('span', '', String(n));
+    const p = el('button', '', '＋'); p.setAttribute('aria-label', '1個ふやす');
+    p.onclick = () => { orderEdits[s.code] = n + 1; renderOrders(); };
+    q.append(m, sp, p); row.append(nm, q); box.append(row);
+  });
+  if (noBase) box.append(el('div', 'sub', '※基準の数が入っていない商品が' + noBase + 'つあります。基準を入れると発注リストに出るようになります。'));
+}
+$('orderCopy').onclick = async () => {
+  const lines = stockItems.map(s => [s.name, orderEdits[s.code] !== undefined ? orderEdits[s.code] : s.needOffice]).filter(x => x[1] > 0);
+  if (!lines.length) { setMsg($('orderMsg'), '発注するものがありません。', 'warn'); return; }
+  const d = new Date();
+  const text = '【AILE 発注】' + (d.getMonth() + 1) + '/' + d.getDate() + '\n' + lines.map(x => '・' + x[0] + '　' + x[1] + '個').join('\n');
+  try { await navigator.clipboard.writeText(text); setMsg($('orderMsg'), 'コピーしました。LINEやメールに貼り付けてください。', 'ok'); }
+  catch (e) { window.prompt('下の文をコピーしてください', text); }
+};
+
+// ---------- 数える（棚卸し） ----------
+let countItems = [], countPlace = store.get('aile_cplace') || '', countVals = {}, countSendId = null;
+document.querySelectorAll('#cplace button').forEach(b => b.onclick = () => {
+  if (Object.keys(countVals).length && !confirm('直した数が送られていません。場所を変えると消えますが、よいですか？')) return;
+  countPlace = b.dataset.place; store.set('aile_cplace', countPlace); countVals = {}; countSendId = null;
+  renderCount();
+});
+async function loadCount() {
+  $('countAt').textContent = '読み込み中…';
+  try {
+    const r = await api({ action: 'stock' });
+    if (!r.ok) throw new Error(r.error);
+    countItems = r.items || []; countVals = {}; countSendId = null;
+    $('countAt').textContent = r.at + ' 時点';
+    renderCount();
+  } catch (e) { if (e.message !== '合言葉') $('countAt').textContent = '読み込めませんでした'; }
+}
+$('countReload').onclick = () => { if (!Object.keys(countVals).length || confirm('直した数が消えますが、読み直しますか？')) loadCount(); };
+$('countQ').addEventListener('input', renderCount);
+function renderCount() {
+  document.querySelectorAll('#cplace button').forEach(x => x.classList.toggle('on', x.dataset.place === countPlace));
+  const box = $('countList'); box.innerHTML = '';
+  const n = Object.keys(countVals).length;
+  $('countSend').textContent = n ? '数えた数を送る（' + n + '品）' : '数えた数を送る';
+  if (!countPlace) { box.append(el('div', 'empty', '上で「院」か「事務所」をえらんでください')); return; }
+  const q = $('countQ').value.trim();
+  const list = countItems.filter(s => !q || s.name.includes(q));
+  if (!list.length) { box.append(el('div', 'empty', countItems.length ? 'あてはまる商品はありません' : 'まだ商品が登録されていません')); return; }
+  list.forEach(s => {
+    const sys = countPlace === '院' ? s.in : s.office;
+    const val = countVals[s.code] !== undefined ? countVals[s.code] : sys;
+    const changed = countVals[s.code] !== undefined && countVals[s.code] !== sys;
+    const row = el('div', 'crow' + (changed ? ' changed' : ''));
+    const nm = el('div', 'nm'); nm.append(el('b', '', s.name));
+    nm.append(el('small', '', changed ? '記録では ' + sys + ' → ' + (val - sys > 0 ? '+' : '') + (val - sys) : '記録では ' + sys));
+    const q2 = el('div', 'qty');
+    const set = v => { v = Math.max(0, Math.round(Number(v) || 0)); if (v === sys) delete countVals[s.code]; else countVals[s.code] = v; countSendId = null; renderCount(); };
+    const m = el('button', '', '−'); m.setAttribute('aria-label', '1個へらす'); m.onclick = () => set(val - 1);
+    const inp = el('input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.value = String(val);
+    inp.setAttribute('aria-label', s.name + 'の数');
+    inp.onchange = () => set(inp.value);
+    inp.onfocus = () => inp.select();
+    const p = el('button', '', '＋'); p.setAttribute('aria-label', '1個ふやす'); p.onclick = () => set(val + 1);
+    q2.append(m, inp, p); row.append(nm, q2); box.append(row);
+  });
+}
+$('countSend').onclick = async () => {
+  const msg = $('countMsg'), staff = $('staff').value;
+  if (!staff) { setMsg(msg, '右上で「入力した人」をえらんでください。', 'ng'); return; }
+  if (!countPlace) { setMsg(msg, '数える場所をえらんでください。', 'ng'); return; }
+  const counts = Object.keys(countVals).map(code => ({ code, actual: countVals[code] }));
+  if (!counts.length) { setMsg(msg, '記録とちがう商品はありません（直した商品がありません）。', 'warn'); return; }
+  if (!countSendId) countSendId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const btn = $('countSend'); btn.disabled = true; btn.textContent = '送信中…'; setMsg(msg, '');
+  try {
+    const r = await api({ action: 'count', staff, place: countPlace, counts, sendId: countSendId });
+    if (!r.ok) { setMsg(msg, r.error || '送信できませんでした。', 'ng'); return; }
+    const res = $('countResult'); res.innerHTML = '';
+    res.append(el('b', '', r.duplicate ? '同じ内容はもう届いていました' : countPlace + 'の数を直しました（' + r.changed + '品）'));
+    (r.changes || []).forEach(c => res.append(el('div', 'sub', c.name + '：' + c.before + ' → ' + c.actual)));
+    res.classList.remove('hide'); beep(true);
+    await loadCount();
+  } catch (e) {
+    if (e.message !== '合言葉') setMsg(msg, '送信できませんでした。電波のよい所で、もう一度おしてください。', 'ng');
+  } finally { btn.disabled = false; renderCount(); }
+};
 $('stockQ').addEventListener('input', renderStock);
 function renderStock() {
   const needIn = stockItems.filter(s => s.needIn > 0).length, needOff = stockItems.filter(s => s.needOffice > 0).length;
@@ -794,13 +1059,13 @@ function renderStock() {
 function renderRecent(list) {
   const box = $('recent'); box.innerHTML = '';
   if (!list.length) { box.append(el('div', 'empty', 'まだ記録がありません')); return; }
-  const color = { '販売': 'b-blue', '補充': 'b-green', '入荷': 'b-amber' };
+  const color = { '販売': 'b-blue', '補充': 'b-green', '入荷': 'b-amber', '棚卸し': 'b-gray' };
   list.forEach(r => {
     const row = el('div', 'rec' + (r.cancel ? ' cx' : ''));
     row.append(el('span', 'tm', r.date));
     const tx = el('div', 'tx');
-    tx.append(el('span', 'badge ' + (color[r.mode] || 'b-gray'), r.mode), ' ' + r.name + '×' + r.qty);
-    const who = [r.who && (r.who + (/^\d+$/.test(r.who) ? '番' : 'さん')), r.purpose && r.purpose !== '購入' ? r.purpose : '', r.staff].filter(Boolean).join('・');
+    tx.append(el('span', 'badge ' + (color[r.mode] || 'b-gray'), r.mode), ' ' + r.name + (r.mode === '棚卸し' ? '' : '×' + r.qty));
+    const who = [r.who && (r.who + (/^[A-Za-z]*\d+$/.test(r.who) ? '番' : 'さん')), r.purpose && r.purpose !== '購入' ? r.purpose : '', r.staff].filter(Boolean).join('・');
     if (who) { tx.append(el('br')); const sm = el('small', '', who); sm.style.color = 'var(--mute)'; tx.append(sm); }
     row.append(tx); box.append(row);
   });
@@ -821,6 +1086,7 @@ async function openKarte(num) {
     const who = el('div', 'who'); who.append(el('div', 'av', (r.name || r.patient).slice(0, 1)));
     const t = el('div'); t.append(el('b', '', r.name ? r.name + ' さん' : '名前未登録')); t.append(el('small', '', '患者番号 ' + r.patient));
     who.append(t); c.append(who);
+    const note = listNote(r); if (note) c.append(note);
     const st = el('div', 'stats');
     [[r.count + '回', 'お買いもの'], ['¥' + yen(r.total), 'これまでの合計'], [r.first || '-', 'はじめて']].forEach(([v, l]) => { const s = el('div', 'stat'); s.append(el('b', '', v), el('small', '', l)); st.append(s); });
     c.append(st);
